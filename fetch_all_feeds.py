@@ -224,7 +224,7 @@ def fetch_youtube_channel(channel_key, channel_id, api_key):
     return videos
 
 def fetch_youtube():
-    API_KEY = "AIzaSyA3VbH-aCZTQtsoErxhLrzwS-JdFGNxD6g"
+    API_KEY = os.environ["YOUTUBE_API_KEY"]
     channels = {
         "actus": "UCAcAnMF0OrCtUep3Y4M-ZPw",
         "grands_formats": "UCUo1RqYV8tGjV38sQ8S5p9A"
