@@ -1,0 +1,15 @@
+{
+  "name": "hugodecrypte-hub-v2",
+  "version": "2.0.0",
+  "description": "Hub d'actualités HugoDécrypte repensé — rapide, responsive, sécurisé et sans dépendances lourdes.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "sync": "python scripts/fetch_instagram.py && python scripts/fetch_all_feeds.py",
+    "sync:feeds": "python scripts/fetch_all_feeds.py",
+    "sync:full": "python scripts/fetch_all_feeds.py --full-youtube"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

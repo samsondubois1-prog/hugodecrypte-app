@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d12">
+  <meta name="description" content="Hub d'actualités centralisé HugoDécrypte : carrousels Instagram, vidéos YouTube et podcasts avec sources cliquables.">
+  <title>HugoDécrypte — Hub d'Actualités</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand" onclick="event.preventDefault(); resetAllAndGoHome();">
+        <img src="icon.svg" alt="" class="brand-logo" width="34" height="34">
+        <div class="brand-text">
+          <span class="brand-name">HugoDécrypte</span>
+          <span class="brand-sub" id="lastSyncLabel">Hub d'actualités</span>
+        </div>
+      </a>
+
+      <div class="search-wrap" role="search">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Rechercher un sujet, un média, un mot-clé…"
+          autocomplete="off"
+          aria-label="Rechercher dans les actualités"
+        >
+        <kbd class="search-kbd" id="searchKbd">/</kbd>
+        <button type="button" id="searchClearBtn" class="search-clear" title="Effacer la recherche" aria-label="Effacer" hidden>✕</button>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="syncBtn" class="icon-btn sync-btn" title="Synchroniser les flux">
+          <svg class="sync-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+            <path d="M16 16h5v5"></path>
+          </svg>
+          <span class="btn-label">Sync</span>
+        </button>
+
+        <button type="button" id="themeBtn" class="icon-btn" title="Changer de thème" aria-label="Changer de thème">
+          <svg class="theme-icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="theme-icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="tabs-bar" aria-label="Plateformes">
+      <div class="tabs-scroll" id="platformTabs">
+        <button type="button" class="tab-btn active" data-tab="all">
+          <span>Tout</span>
+          <span class="tab-count" id="countAll">—</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="instagram">
+          <span class="dot dot-insta"></span>
+          <span>Instagram</span>
+          <span class="tab-count" id="countInsta">—</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="youtube">
+          <span class="dot dot-yt"></span>
+          <span>YouTube</span>
+          <span class="tab-count" id="countYt">—</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="podcast">
+          <span class="dot dot-pod"></span>
+          <span>Podcasts</span>
+          <span class="tab-count" id="countPod">—</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="saved">
+          <span class="dot dot-saved"></span>
+          <span>Favoris</span>
+          <span class="tab-count" id="countSaved">0</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container" id="top">
+    <!-- Hero trending banner -->
+    <section id="trendingHero" class="hero" hidden></section>
+
+    <!-- Sub-filters (YouTube / Podcast) -->
+    <section id="subFilters" class="sub-filters" hidden></section>
+
+    <!-- Controls bar -->
+    <section class="toolbar" aria-label="Filtres et tri">
+      <div class="toolbar-left">
+        <div class="range-pills" id="rangePills">
+          <button type="button" class="pill-btn active" data-range="all">Tout</button>
+          <button type="button" class="pill-btn" data-range="today">Dernier jour</button>
+          <button type="button" class="pill-btn" data-range="7d">7 jours</button>
+          <button type="button" class="pill-btn" data-range="30d">30 jours</button>
+        </div>
+
+        <label class="date-chip" title="Filtrer par date exacte">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect width="18" height="18" x="3" y="4" rx="2" ry="2"></rect>
+            <line x1="16" x2="16" y1="2" y2="6"></line>
+            <line x1="8" x2="8" y1="2" y2="6"></line>
+            <line x1="3" x2="21" y1="10" y2="10"></line>
+          </svg>
+          <input type="date" id="datePicker" aria-label="Filtrer par date">
+          <button type="button" id="dateClearBtn" class="date-clear" title="Effacer la date" hidden>✕</button>
+        </label>
+      </div>
+
+      <div class="toolbar-right">
+        <span class="result-count" id="resultCount">Chargement…</span>
+
+        <select id="sortSelect" class="sort-select" aria-label="Trier les résultats">
+          <option value="newest">Plus récents</option>
+          <option value="oldest">Plus anciens</option>
+          <option value="popular">Plus populaires</option>
+          <option value="comments">Plus commentés</option>
+        </select>
+
+        <div class="density-toggle" role="group" aria-label="Disposition">
+          <button type="button" class="density-btn active" data-density="grid" title="Grille standard" aria-label="Grille">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          </button>
+          <button type="button" class="density-btn" data-density="compact" title="Grille compacte" aria-label="Compact">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="4" height="4" rx="1"/><rect x="10" y="3" width="4" height="4" rx="1"/><rect x="17" y="3" width="4" height="4" rx="1"/><rect x="3" y="10" width="4" height="4" rx="1"/><rect x="10" y="10" width="4" height="4" rx="1"/><rect x="17" y="10" width="4" height="4" rx="1"/><rect x="3" y="17" width="4" height="4" rx="1"/><rect x="10" y="17" width="4" height="4" rx="1"/><rect x="17" y="17" width="4" height="4" rx="1"/></svg>
+          </button>
+          <button type="button" class="density-btn" data-density="list" title="Vue liste" aria-label="Liste">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Active filter chips -->
+    <div id="activeFilters" class="active-filters" hidden></div>
+
+    <!-- Main feed -->
+    <section id="feedContainer" class="feed-container" aria-live="polite"></section>
+
+    <!-- Pagination -->
+    <div id="paginationBar" class="pagination-bar" hidden>
+      <button type="button" id="loadMoreBtn" class="load-more-btn">Afficher plus</button>
+    </div>
+  </main>
+
+  <!-- Modal Viewer -->
+  <div id="mediaModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-card" id="modalCard">
+      <button type="button" class="modal-close" id="modalCloseBtn" title="Fermer (Échap)" aria-label="Fermer">✕</button>
+      <div id="modalMedia" class="modal-media"></div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Persistent Mini Audio Player -->
+  <aside id="miniPlayer" class="mini-player" aria-label="Lecteur audio podcast" hidden>
+    <div class="mini-progress-track" id="miniProgressTrack" title="Aller à un moment précis">
+      <div class="mini-progress-fill" id="miniProgressFill"></div>
+    </div>
+    <div class="mini-inner">
+      <button type="button" class="mini-meta" id="miniOpenDetail" title="Voir les détails et sources de l'épisode">
+        <div class="mini-art" id="miniArt">🎙️</div>
+        <div class="mini-text">
+          <div class="mini-title" id="miniTitle">Podcast</div>
+          <div class="mini-sub" id="miniSub">HugoDécrypte</div>
+        </div>
+      </button>
+
+      <div class="mini-controls">
+        <button type="button" class="mp-btn mp-hide-sm" id="mpPrev" title="Épisode suivant (plus récent)" aria-label="Précédent">⏮</button>
+        <button type="button" class="mp-btn mp-text-btn mp-hide-xs" id="mpBack15" title="Reculer de 15s">−15s</button>
+        <button type="button" class="mp-play" id="mpPlayPause" title="Lecture / Pause (Espace)" aria-label="Lecture / Pause">▶</button>
+        <button type="button" class="mp-btn mp-text-btn mp-hide-xs" id="mpFwd15" title="Avancer de 15s">+15s</button>
+        <button type="button" class="mp-btn mp-hide-sm" id="mpNext" title="Épisode précédent (plus ancien)" aria-label="Suivant">⏭</button>
+      </div>
+
+      <div class="mini-right">
+        <span class="mini-time mp-hide-sm" id="miniTime">00:00 / 00:00</span>
+        <button type="button" class="mp-chip" id="mpSkipIntro" title="Sauter la première minute d'intro">+1 min</button>
+        <button type="button" class="mp-chip" id="mpSpeed" title="Vitesse de lecture">1×</button>
+        <button type="button" class="mp-btn mp-hide-sm" id="mpMute" title="Couper / Rétablir le son" aria-label="Son">🔊</button>
+        <input type="range" id="mpVolume" class="mp-volume mp-hide-sm" min="0" max="1" step="0.05" value="1" title="Volume" aria-label="Volume">
+        <button type="button" class="mp-btn" id="mpClose" title="Fermer le lecteur" aria-label="Fermer">✕</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Toast notifications -->
+  <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

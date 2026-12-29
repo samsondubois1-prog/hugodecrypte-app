@@ -1,0 +1,67 @@
+name: Synchronisation auto & Déploiement HugoDécrypte
+
+on:
+  schedule:
+    # Vérifie automatiquement toutes les heures (Podcasts & YouTube gratuits ; Instagram limité toutes les 4 h)
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "hugodecrypte-sync"
+  cancel-in-progress: false
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Récupérer le code source
+        uses: actions/checkout@v4
+
+      - name: Configurer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Installer les dépendances Python
+        run: |
+          python -m pip install --upgrade pip
+          pip install apify-client
+
+      - name: Synchroniser Instagram (toutes les 4 h max pour préserver les crédits Apify)
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+        run: python scripts/fetch_instagram.py --min-interval-hours 4
+
+      - name: Synchroniser Podcasts & YouTube (API ou RSS public gratuit)
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: python scripts/fetch_all_feeds.py
+
+      - name: Commit & push automatique si nouveaux contenus
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add public/data/*.json public/images/ig_cache/ || true
+          git diff --cached --quiet || (git commit -m "chore: mise à jour automatique des flux [skip ci]" && git push)
+
+      - name: Préparer le site statique (GitHub Pages)
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./public
+
+  deploy-pages:
+    needs: update-data
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Déployer sur GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
